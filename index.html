@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealTimer | Professional Health Reminders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .page { display: none; }
+        .page-active { display: block; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-emerald {
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+        @keyframes pulse {
+            to { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 min-h-screen font-sans text-slate-900">
+
+    <nav class="bg-white border-b border-emerald-100 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-md mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-emerald-700 tracking-tight flex items-center">
+                <i class="fa-solid fa-leaf mr-2 text-emerald-500"></i>HealTimer
+            </h1>
+            <div class="flex space-x-5 text-sm font-semibold text-emerald-600">
+                <button onclick="showPage('home')" class="hover:text-emerald-800">Home</button>
+                <button onclick="showPage('about')" class="hover:text-emerald-800">About</button>
+                <button onclick="showPage('contact')" class="hover:text-emerald-800">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-md mx-auto py-8 px-4">
+        
+        <div id="home" class="page page-active fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-6 mb-8">
+                <h2 class="text-lg font-bold text-slate-800 mb-5 flex items-center">
+                    <i class="fa-solid fa-plus-circle text-emerald-500 mr-2"></i> New Reminder
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1 ml-1">Medication Name</label>
+                        <input type="text" id="medName" placeholder="e.g. Insulin" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1 ml-1">Parent's Phone (include country code)</label>
+                        <input type="tel" id="parentPhone" placeholder="e.g. 919876543210" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1 ml-1">Start Time</label>
+                            <input type="time" id="medTime" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1 ml-1">Frequency</label>
+                            <select id="interval" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none bg-white">
+                                <option value="once">Once Only</option>
+                                <option value="6">Every 6 Hours</option>
+                                <option value="8">Every 8 Hours</option>
+                                <option value="12">Every 12 Hours</option>
+                                <option value="24">Daily (24h)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="addReminder()" 
+                        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-emerald-100 mt-2">
+                        Activate Schedule
+                    </button>
+                </div>
+            </div>
+
+            <div id="medList" class="space-y-3"></div>
+        </div>
+
+        <div id="about" class="page fade-in">
+            <div class="bg-white rounded-2xl p-8 border border-emerald-100 shadow-sm">
+                <h2 class="text-2xl font-bold text-emerald-800 mb-4">Summary</h2>
+                <p class="text-slate-600 leading-relaxed mb-4">
+                    <strong>HealTimer</strong> is a clinical-grade reminder tool built for safety. Our unique 2-minute acknowledgement protocol ensures that a patient is monitored. If a dose is not confirmed within the window, the system automatically escalates a message to the stored emergency contact number.
+                </p>
+            </div>
+        </div>
+
+        <div id="contact" class="page fade-in">
+            <div class="bg-white rounded-2xl p-8 border border-emerald-100 shadow-sm">
+                <h2 class="text-2xl font-bold text-emerald-800 mb-6">Contact Support</h2>
+                <div class="space-y-4 text-slate-600">
+                    <ul>
+                        <li>Vishnu E</li>
+                        <li>Udhayasuriya V</li>
+                        <li>Vel R</li>
+                        <li>Subash P</li> 
+                    </ul>
+                    <p class="flex items-center"><i class="fa-solid fa-envelope mr-3 text-emerald-500"></i> vishnuelango23@gamail.com</p>
+                    <p class="flex items-center"><i class="fa-solid fa-location-dot mr-3 text-emerald-500"></i>Muthayammal Engineering College,Rasipuram</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="alertModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-2 border-emerald-500">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 pulse-emerald">
+                <i class="fa-solid fa-clock text-3xl"></i>
+            </div>
+            <h2 id="modalMedName" class="text-2xl font-bold text-slate-800 mb-2 underline decoration-emerald-500">Dose Due</h2>
+            <p class="text-slate-500 mb-6 font-medium">Have you taken your medicine?</p>
+            
+            <div class="mb-6 bg-rose-50 p-5 rounded-2xl border border-rose-100">
+                <div class="text-[10px] font-black text-rose-500 uppercase tracking-[0.2em] mb-1">Parental Alert Countdown</div>
+                <div id="countdown" class="text-5xl font-mono font-bold text-slate-800 tracking-tighter">02:00</div>
+            </div>
+
+            <button onclick="confirmDose()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-5 rounded-2xl shadow-xl transition-transform active:scale-95">
+                CONFIRM INTAKE
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let reminders = JSON.parse(localStorage.getItem('healTimer_vFinal')) || [];
+        let activeAlertMed = null;
+        let countdownInterval = null;
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('page-active'));
+            document.getElementById(pageId).classList.add('page-active');
+            window.scrollTo(0,0);
+        }
+
+        function addReminder() {
+            const name = document.getElementById('medName').value;
+            const time = document.getElementById('medTime').value;
+            const interval = document.getElementById('interval').value;
+            const phone = document.getElementById('parentPhone').value.replace(/\D/g,''); // Clean phone number
+            
+            if (!name || !time || !phone) {
+                alert("Critical Error: Medication, Time, and Parent Phone are required.");
+                return;
+            }
+
+            reminders.push({ 
+                id: Date.now(), 
+                name, 
+                time, 
+                interval, 
+                phone, 
+                lastNotified: null, 
+                taken: false 
+            });
+            saveAndRender();
+            
+            // UI Cleanup
+            document.getElementById('medName').value = '';
+            document.getElementById('parentPhone').value = '';
+        }
+
+        function triggerAlert(med) {
+            activeAlertMed = med;
+            const modal = document.getElementById('alertModal');
+            const countdownEl = document.getElementById('countdown');
+            document.getElementById('modalMedName').innerText = med.name;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            let secondsLeft = 120; // 2 Minutes precisely
+            speak(`Medicine alert for ${med.name}. Please confirm within 2 minutes or your guardian will be notified.`);
+
+            countdownInterval = setInterval(() => {
+                secondsLeft--;
+                const mins = Math.floor(secondsLeft / 60);
+                const secs = secondsLeft % 60;
+                countdownEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                if (secondsLeft === 60) speak("One minute remaining for dose confirmation.");
+                if (secondsLeft === 10) speak("Emergency alert triggering in 10 seconds.");
+
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    escalateToParent(med);
+                }
+            }, 1000);
+        }
+
+        function confirmDose() {
+            clearInterval(countdownInterval);
+            document.getElementById('alertModal').classList.replace('flex', 'hidden');
+            if (activeAlertMed) {
+                const med = reminders.find(m => m.id === activeAlertMed.id);
+                if (med) med.taken = true;
+                saveAndRender();
+                speak("Dose confirmed. Well done.");
+            }
+            activeAlertMed = null;
+        }
+
+        function escalateToParent(med) {
+            document.getElementById('alertModal').classList.replace('flex', 'hidden');
+            
+            // Format WhatsApp Message
+            const message = `URGENT: HealTimer detected that ${med.name} was NOT taken/acknowledged within the 2-minute safety window. Please check in immediately.`;
+            const waLink = `https://wa.me/${med.phone}?text=${encodeURIComponent(message)}`;
+            
+            // Open WhatsApp with specific parent number and message
+            window.open(waLink, '_blank');
+            
+            speak("Time expired. Emergency message sent to the specified contact.");
+            activeAlertMed = null;
+        }
+
+        function speak(text) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.rate = 0.95;
+            window.speechSynthesis.speak(msg);
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('healTimer_vFinal', JSON.stringify(reminders));
+            const list = document.getElementById('medList');
+            list.innerHTML = reminders.length ? '<h3 class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-4 px-2">Active Protocols</h3>' : '';
+            
+            reminders.forEach(m => {
+                list.innerHTML += `
+                    <div class="bg-white p-5 rounded-2xl border border-emerald-50 flex items-center justify-between mb-3 shadow-sm ${m.taken ? 'opacity-40 grayscale' : ''}">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg">${m.name}</h4>
+                            <div class="flex items-center text-xs text-slate-500 font-medium space-x-3 mt-1">
+                                <span><i class="fa-regular fa-clock text-emerald-500 mr-1"></i> ${m.time}</span>
+                                <span><i class="fa-solid fa-phone text-emerald-500 mr-1"></i> ${m.phone}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteMed(${m.id})" class="text-rose-300 hover:text-rose-500 transition-colors p-2"><i class="fa-solid fa-circle-xmark text-xl"></i></button>
+                    </div>`;
+            });
+        }
+
+        function deleteMed(id) {
+            reminders = reminders.filter(m => m.id !== id);
+            saveAndRender();
+        }
+
+        // --- Heartbeat Logic Engine ---
+        setInterval(() => {
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            reminders.forEach(m => {
+                if (m.time === currentTime && m.lastNotified !== currentTime) {
+                    m.lastNotified = currentTime;
+                    
+                    // Auto-calculate next interval
+                    if (m.interval !== 'once') {
+                        let [h, min] = m.time.split(':').map(Number);
+                        h = (h + parseInt(m.interval)) % 24;
+                        m.time = `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+                        m.taken = false; 
+                    }
+                    saveAndRender();
+                    triggerAlert(m);
+                }
+            });
+        }, 1000);
+
+        saveAndRender();
+    </script>
+</body>
+</html>
